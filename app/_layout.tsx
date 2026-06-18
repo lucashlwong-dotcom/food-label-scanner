@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Platform } from 'react-native';
+import { Platform, Text } from 'react-native';
 
 // Create query client
 const queryClient = new QueryClient({
@@ -62,5 +62,5 @@ function TabBarIcon({ name, color }: { name: string; color: string }) {
     time: '🕒',
   };
   
-  return <span style={{ fontSize: 24 }}>{icons[name] || '•'}</span>;
+  return <Text style={{ fontSize: 24, color }}>{icons[name] || '•'}</Text>;
 }

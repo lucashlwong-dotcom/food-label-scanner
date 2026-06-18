@@ -8,11 +8,14 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHistoryStore } from '../src/store/historyStore';
 import { APP_VERSION } from '../src/constants/version';
+import { TAB_BAR_HEIGHT } from '../src/constants/layout';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { getRecentRecords } = useHistoryStore();
   const recentRecords = getRecentRecords(5);
   
@@ -23,7 +26,12 @@ export default function HomeScreen() {
         <Text style={styles.subtitle}>食品標籤掃描器 v{APP_VERSION}</Text>
       </View>
       
-      <View style={styles.content}>
+      <View
+        style={[
+          styles.content,
+          { paddingBottom: 20 + TAB_BAR_HEIGHT + insets.bottom },
+        ]}
+      >
         <TouchableOpacity
           style={styles.scanButton}
           onPress={() => router.push('/scan')}

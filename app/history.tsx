@@ -9,10 +9,13 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHistoryStore } from '../src/store/historyStore';
+import { TAB_BAR_HEIGHT } from '../src/constants/layout';
 
 export default function HistoryScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { records, removeRecord, clearHistory } = useHistoryStore();
   
   const handleClearAll = () => {
@@ -109,7 +112,10 @@ export default function HistoryScreen() {
               </TouchableOpacity>
             </TouchableOpacity>
           )}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[
+            styles.list,
+            { paddingBottom: 16 + TAB_BAR_HEIGHT + insets.bottom },
+          ]}
         />
       )}
     </SafeAreaView>

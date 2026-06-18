@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'food-label-scanner',
   slug: 'food-label-scanner',
-  version: '0.1.0',
+  version: '0.7.5',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'foodlabelscanner',
@@ -14,6 +14,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'com.anonymous.foodlabelscanner',
     infoPlist: {
       NSCameraUsageDescription: '我哋需要使用相機嚟掃描食品標籤同條碼 / We need camera access to scan food labels and barcodes',
+      NSLocalNetworkUsageDescription: '需要連接本機網絡上嘅 Metro bundler 同 Windows Ollama LLM 伺服器 / Needs local network for Metro bundler and Ollama LLM server',
+      NSAppTransportSecurity: {
+        NSAllowsLocalNetworking: true,
+      },
     },
   },
   android: {

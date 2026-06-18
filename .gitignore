@@ -18,6 +18,16 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Native build artifacts (when ios/ or android/ are generated locally)
+android/build/
+android/.gradle/
+android/app/build/
+ios/build/
+ios/Pods/
+*.xcworkspace
+!default.xcworkspace
+*.xcuserdata
+
 # Metro
 .metro-health-check*
 
@@ -30,12 +40,35 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# Windows
+Thumbs.db
+ehthumbs.db
+
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# Python (Windows stitch scripts / local venv)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Logs
+*.log
+logs/
+
+# IDE / editor
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# generated native folders (Expo prebuild output)
 /ios
 /android

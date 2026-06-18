@@ -7,13 +7,16 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ResultCard } from '../src/components/ResultCard';
-import { IngredientList } from '../src/components/IngredientList';
+import { OCRResultCard } from '../src/components/OCRResultCard';
 import { useHistoryStore } from '../src/store/historyStore';
+import { TAB_BAR_HEIGHT } from '../src/constants/layout';
 
 export default function ResultScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const insets = useSafeAreaInsets();
   const { records } = useHistoryStore();
   
   // Get the most recent record or find by recordId if provided
@@ -50,7 +53,7 @@ export default function ResultScreen() {
         {record.type === 'barcode' && record.product ? (
           <ResultCard product={record.product} />
         ) : record.type === 'ocr' && record.ocrResult ? (
-          <IngredientList ocrResult={record.ocrResult} />
+          <OCRResultCard ocrResult={record.ocrResult} />
         ) : (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>無效的掃描結果{'\n'}Invalid scan result</Text>
@@ -58,7 +61,12 @@ export default function ResultScreen() {
         )}
       </View>
       
-      <View style={styles.footer}>
+      <View
+        style={[
+          styles.footer,
+          { paddingBottom: 16 + TAB_BAR_HEIGHT + insets.bottom },
+        ]}
+      >
         <TouchableOpacity
           style={styles.button}
           onPress={() => router.push('/scan')}

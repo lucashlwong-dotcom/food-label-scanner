@@ -1,5 +1,5 @@
 import { ScanResult, OCRResult } from '../types/product';
-import { getProductByBarcode, isValidBarcode } from './openFoodFacts';
+import { lookupProductByBarcode, isValidBarcode } from './barcodeLookup';
 
 /**
  * Scan controller - manages dual-channel logic
@@ -21,6 +21,13 @@ export class ScanController {
   
   setMode(mode: ScanMode) {
     this.mode = mode;
+  }
+
+  /** Reset debounce / in-flight state (e.g. when returning to scan screen). */
+  reset(): void {
+    this.lastBarcodeTime = 0;
+    this.lastOCRTime = 0;
+    this.processingBarcode = false;
   }
   
   /**
@@ -49,8 +56,8 @@ export class ScanController {
         };
       }
       
-      // Query Open Food Facts
-      const product = await getProductByBarcode(barcode);
+      // Query barcode databases (OFF world → OFF CN fallback)
+      const product = await lookupProductByBarcode(barcode);
       
       if (product) {
         return {
@@ -59,17 +66,17 @@ export class ScanController {
         };
       }
       
-      // Product not found - suggest OCR fallback
+      // Product not found - guide user to OCR
       return {
         type: 'error',
-        message: '條碼查唔到產品，請對準配料表使用 OCR / Product not found, please use OCR on ingredients list',
+        message:
+          '搵唔到呢個條碼嘅產品資料，請撳「掃描配料表」用 OCR / Product not found — tap Scan Ingredients for OCR',
       };
     } catch (error) {
-      console.error('Barcode processing error:', error);
-      return {
-        type: 'error',
-        message: '查詢失敗，請重試 / Query failed, please retry',
-      };
+      // 容許重試：唔鎖 debounce，由 useScanner 清除 lastProcessedBarcode
+      console.warn('Barcode query failed:', error);
+      this.lastBarcodeTime = 0;
+      return null;
     } finally {
       this.processingBarcode = false;
     }
@@ -77,21 +84,30 @@ export class ScanController {
   
   /**
    * Process OCR result - Channel B
+   * @param options.manual — skip 3s debounce (user tapped capture button)
    */
-  async processOCRDetection(ocrResult: OCRResult): Promise<ScanResult | null> {
-    // Debounce: avoid processing OCR too frequently
+  async processOCRDetection(
+    ocrResult: OCRResult,
+    options?: { manual?: boolean }
+  ): Promise<ScanResult | null> {
     const now = Date.now();
-    if (now - this.lastOCRTime < 3000) {
+    if (!options?.manual && now - this.lastOCRTime < 3000) {
       return null;
     }
-    
+
     this.lastOCRTime = now;
-    
-    // Filter out very short text (likely noise)
+
     if (ocrResult.text.length < 10) {
+      if (options?.manual) {
+        return {
+          type: 'error',
+          message:
+            '讀唔到足夠文字，請對準配料表再試 / Could not read enough text — align ingredients list and retry',
+        };
+      }
       return null;
     }
-    
+
     return {
       type: 'ocr',
       ocrResult,
